@@ -56,6 +56,6 @@ jobs:
 
       - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # 3.5.0
 
-      - uses: julia-actions/julia-runtest@6e050c8013b833b1195105ff2fce9cd802f53271 # 1.12.0
+      - uses: julia-actions/julia-runtest@e89ac6c957d7c4d7e0cb3162f12d8290a008f9d1 # 1.13.0
         env:
           AQUA: ${{ (matrix.runner.os == 'ubuntu-latest' && matrix.runner.version == '1') && 'true' || 'false' }}
