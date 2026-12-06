@@ -54,6 +54,20 @@ jobs:
         with:
           version: ${{ matrix.runner.version }}
 
+      # Make caches reusable across runners with different CPUs. See
+      # https://github.com/JuliaBayes/Wren.jl/pull/421
+      - name: Set JULIA_CPU_TARGET
+        if: runner.arch == 'X64'
+        shell: bash
+        run: |
+          echo 'JULIA_CPU_TARGET=generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1)' >> "$GITHUB_ENV"
+
+      - name: Set JULIA_CPU_TARGET (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          echo 'JULIA_CPU_TARGET=apple-m1' >> "$GITHUB_ENV"
+
       - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # 3.5.0
 
       - uses: julia-actions/julia-runtest@e89ac6c957d7c4d7e0cb3162f12d8290a008f9d1 # 1.13.0
