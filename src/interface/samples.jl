@@ -136,7 +136,11 @@ function FlexiChains.reconstruct_values(
             nt = merge(nt, (; Symbol(param_or_extra.name) => val))
         end
     end
-    return VarNames.Draw(vnt, nt)
+    # TODO(penelopeysm): (v0.8) Fix this
+    return VarNames.InferenceOutput(
+        VarNames.ModelOutput(vnt, VarNamedTuple(), nothing, missing, missing),
+        nt,
+    )
 end
 
 """

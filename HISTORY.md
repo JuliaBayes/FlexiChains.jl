@@ -2,6 +2,12 @@
 
 ## Breaking changes
 
+### Conversions to/from FlexiChains
+
+The functions `to_nt_and_stats` and `to_vnt_and_stats` have been removed, together with the associated `AbstractMCMC.bundle_samples` methods, along with the AdvancedHMC extension which defined those methods for AdvancedHMC transitions.
+
+To construct a FlexiChain you should directly call the constructor.
+
 ### Plotting coverage levels
 
 Forest and pushforward plots now share default coverage levels of 66% and 89%.
@@ -26,8 +32,6 @@ Add compatibility with DocStringExtensions@0.10.
 
 Fixes a bug in `pushforward_discrete` so that this function now applies custom settings for `alpha_limits` instead of always using the default.
 The default setting for `alpha_limits` is now listed in the docstrings of all three `pushforward_` functions.
-
-> > > > > > > main
 
 # 0.7
 

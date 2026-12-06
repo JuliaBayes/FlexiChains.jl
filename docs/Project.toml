@@ -1,6 +1,5 @@
 [deps]
 AbstractMCMC = "80f14c24-f653-4e6a-9b94-39d6b0f70001"
-AdvancedHMC = "0bf59076-c3b1-5ca4-86bd-e02cd72cde3d"
 AlgebraOfGraphics = "cbdf2221-f076-402e-a563-3d30da359d67"
 Bijectors = "76274a88-744f-5084-9051-94815aaf08c4"
 CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
@@ -42,7 +41,6 @@ VarNames = {url = "https://github.com/JuliaBayes/VarNames.jl", rev = "py/results
 
 [compat]
 AbstractMCMC = "5.14"
-AdvancedHMC = "0.8.3"
 AlgebraOfGraphics = "0.12, 0.13"
 Bijectors = "0.15, 0.16"
 CairoMakie = "0.15"

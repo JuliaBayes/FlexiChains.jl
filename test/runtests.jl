@@ -14,7 +14,6 @@ else
         include("interface.jl")
         include("varname.jl")
         include("flatten.jl")
-        include("ext/advancedhmc.jl")
         include("ext/mcmcchains.jl")
         include("ext/dynamicppl.jl")
         include("serialise.jl")

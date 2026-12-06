@@ -32,7 +32,6 @@ using StatsPlots: StatsPlots
 using VarNames: VarNames
 
 links = InterLinks(
-    "AdvancedHMC" => "https://turinglang.org/AdvancedHMC.jl/stable/",
     "DimensionalData" => "https://rafaqz.github.io/DimensionalData.jl/stable/",
     "DynamicPPL" => "https://turinglang.org/DynamicPPL.jl/stable/",
     "MCMCDiagnosticTools" => "https://turinglang.org/MCMCDiagnosticTools.jl/stable/",
@@ -82,9 +81,7 @@ makedocs(;
             "Plotting" => ["plotting.md", "makie.md", "plots.md", "aog.md"],
         ],
         "Integrations" => [
-            "advancedhmc.md",
             "arviz.md",
-            "custom_sampler.md",
             "mcmcchains.md",
             "montecarlomeasurements.md",
             "pairplots.md",
