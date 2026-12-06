@@ -326,6 +326,4 @@ function FC._varname_as(::Type{<:AbstractPPL.VarName}, vn::FC.VarName{sym}) wher
     return AbstractPPL.VarName{sym}(_optic_to_internal(VarNames.getoptic(vn)))
 end
 
-FC._maybe_promote_key(::Type{<:AbstractPPL.VarName}) = AbstractPPL.VarName
-
 end # module FlexiChainsAbstractPPLExt
