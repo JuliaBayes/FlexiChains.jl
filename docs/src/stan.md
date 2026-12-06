@@ -57,6 +57,4 @@ FlexiChains.from_stansample
 ```
 
 If you are using [BridgeStan.jl](https://roualdes.us/bridgestan/latest/languages/julia.html) and/or [StanLogDensityProblems.jl](https://sethaxen.github.io/StanLogDensityProblems.jl/stable/) plus a native Julia sampler, you should check whether there is an integration for the sampler in question.
-For example if you use AdvancedHMC.jl then you can pass the `chain_type=FlexiChain{Symbol}` keyword argument (see [above](@ref integrations-advancedhmc)).
-
 (If the sampler in question does *not* have an integration with FlexiChains, please feel free to open an issue!)

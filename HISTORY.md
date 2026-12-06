@@ -1,3 +1,18 @@
+# 0.8
+
+## Breaking changes
+
+### Conversions to/from FlexiChains
+
+The functions `to_nt_and_stats` and `to_vnt_and_stats` have been removed, together with the associated `AbstractMCMC.bundle_samples` methods, along with the AdvancedHMC extension which defined those methods for AdvancedHMC transitions.
+
+To construct a FlexiChain you should directly call the constructor.
+
+### Plotting coverage levels
+
+Forest and pushforward plots now share default coverage levels of 66% and 89%.
+An informational message is shown when coverage is omitted; pass `levels` explicitly to choose it.
+
 # 0.7.4
 
 Fix `DimArray(::FlexiChain)` and `DimArray(::FlexiSummary)` (and the `Array` versions too) not working for containers of variables that weren't just plain Arrays.

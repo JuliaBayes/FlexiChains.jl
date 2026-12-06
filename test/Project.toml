@@ -1,6 +1,5 @@
 [deps]
 AbstractMCMC = "80f14c24-f653-4e6a-9b94-39d6b0f70001"
-AdvancedHMC = "0bf59076-c3b1-5ca4-86bd-e02cd72cde3d"
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 Base64 = "2a0f44e3-6c83-55bd-87e4-b1978d98bd5f"
 BridgeStan = "c88b6f0a-829e-4b0b-94b7-f06ab5908f5a"
@@ -44,10 +43,10 @@ VarNames = "09a315b2-63fc-4165-8d7f-d59368e770cc"
 
 [sources]
 FlexiChains = {path = ".."}
+VarNames = {url = "https://github.com/JuliaBayes/VarNames.jl", rev = "py/results"}
 
 [compat]
 AbstractMCMC = "5.14"
-AdvancedHMC = "0.8.3"
 Aqua = "0.8"
 Base64 = "1"
 CairoMakie = "0.15"
@@ -57,7 +56,7 @@ DelimitedFiles = "1.9"
 DimensionalData = "0.30"
 Distributions = "0.25"
 DynamicPPL = "0.41, 0.42"
-FlexiChains = "0.7"
+FlexiChains = "0.8"
 InferenceObjects = "0.4"
 IntervalSets = "0.7"
 JLD2 = "0.6"
@@ -85,5 +84,5 @@ Statistics = "1"
 StatsBase = "0.34"
 StatsPlots = "0.15"
 Test = "1"
-VarNames = "0.1"
+VarNames = "0.2"
 julia = "1.10"

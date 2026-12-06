@@ -1,6 +1,6 @@
 name = "FlexiChains"
 uuid = "4a37a8b9-6e57-4b92-8664-298d46e639f7"
-version = "0.7.4"
+version = "0.8.0"
 authors = ["Penelope Yong <penelopeysm@gmail.com> and contributors"]
 
 [deps]
@@ -22,7 +22,6 @@ VarNames = "09a315b2-63fc-4165-8d7f-d59368e770cc"
 
 [weakdeps]
 AbstractPPL = "7a57a42e-76ec-4ea3-a279-07e840d6d9cf"
-AdvancedHMC = "0bf59076-c3b1-5ca4-86bd-e02cd72cde3d"
 ComponentArrays = "b0b7db55-cfe3-40fc-9ded-d10e2dbeff66"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 DynamicPPL = "366bfd00-2699-11ea-058f-f148b4cae6d8"
@@ -42,7 +41,6 @@ StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
 
 [extensions]
 FlexiChainsAbstractPPLExt = "AbstractPPL"
-FlexiChainsAdvancedHMCExt = ["AdvancedHMC", "DimensionalData"]
 FlexiChainsComponentArraysExt = ["ComponentArrays"]
 FlexiChainsDynamicPPLExt = ["DynamicPPL", "Random", "DimensionalData", "OrderedCollections", "Distributions", "AbstractPPL", "VarNames"]
 FlexiChainsInferenceObjectsExt = ["InferenceObjects", "DimensionalData", "OrderedCollections"]
@@ -62,7 +60,6 @@ FlexiChainsStatsPlotsExt = ["StatsPlots", "DimensionalData"]
 [compat]
 AbstractMCMC = "5.10"
 AbstractPPL = "0.14, 0.15"
-AdvancedHMC = "0.8"
 ComponentArrays = "0.15"
 DelimitedFiles = "1"
 DimensionalData = "0.29.24, 0.30"
@@ -92,5 +89,8 @@ Statistics = "1"
 StatsBase = "0.34.6"
 StatsPlots = "0.15"
 Tables = "1.12.1"
-VarNames = "0.1.1"
+VarNames = "0.2"
 julia = "1.10.8"
+
+[sources]
+VarNames = {url = "https://github.com/JuliaBayes/VarNames.jl", rev = "py/results"}

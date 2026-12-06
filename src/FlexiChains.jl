@@ -41,7 +41,6 @@ include("interface/transform.jl")
 include("varname.jl")
 include("example_chain.jl")
 include("flatten.jl")
-include("conversions.jl")
 include("stancsv.jl")
 
 # These denote the 'special' keys that we use for Turing.jl return values
