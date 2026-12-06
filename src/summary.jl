@@ -517,8 +517,8 @@ collapse(chn, [
 ```
 
 If a statistic function errors when applied to a key, the value for that statistic is
-`missing`. If all statistic functions error for a key, that key is skipped. Setting
-`warn=true` issues a warning for each skipped key.
+`missing`. If all statistic functions error for a key, that key is skipped. To get a
+warning for each skipped key, set `warn=true`.
 
 If any `CollapseFunction` does not support the requested `dims` (i.e., the corresponding field
 is `nothing`), an `ArgumentError` is thrown. If a `CollapseFunction` returns an output of the
@@ -608,7 +608,7 @@ function _stat_docstring(func_name, short_name)
 
     Calculate the $(short_name) across all iterations and chains for each key in
     the `chain`. If the statistic cannot be computed for a key, that key is
-    skipped (setting `warn=true` issues a warning for each skipped key).
+    skipped (`warn=true` will print a warning for each skipped key).
 
     The `dims` keyword argument specifies which dimensions to collapse. The default value
     of `:both` collapses both the iteration and chain dimensions. Other valid values are
@@ -738,7 +738,7 @@ $(_stat_docstring("StatsBase.iqr", "interquartile range"))
     ) where {TKey}
 
 Calculate the quantile across all iterations and chains for each key in the `chain`. If it
-cannot be computed for a key, that key is skipped (setting `warn=true` issues a warning for
+cannot be computed for a key, that key is skipped (`warn=true` will print a warning for
 each skipped key).
 
 The `dims` keyword argument specifies which dimensions to collapse.
@@ -792,7 +792,7 @@ contain non-scalar values.
 
 If any of the statistics cannot be computed for a key, a `missing` value is returned. If
 _none_ of the statistics can be computed for a key, that key will be dropped from the
-resulting `FlexiSummary`. Setting `warn=true` issues a warning for each dropped key.
+resulting `FlexiSummary`. To get a warning for each skipped key, set `warn=true`.
 """
 function StatsBase.summarystats(
     chain::FlexiChain{TKey};
@@ -845,7 +845,7 @@ per-chain results are combined:
 If a lag is greater than or equal to the number of iterations, the autocorrelation at that
 lag cannot be computed and is reported as `missing`. If the autocorrelation cannot be
 computed for a key at any lag (for example because the key is not real-valued), that key is
-skipped (setting `warn=true` issues a warning for each skipped key).
+skipped (`warn=true` will print a warning for each skipped key).
 
 The `demean` keyword argument is forwarded to [`StatsBase.autocor`](@extref); if `true`,
 the mean of each chain is subtracted before computing the autocorrelation.
