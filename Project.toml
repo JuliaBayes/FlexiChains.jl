@@ -92,5 +92,8 @@ Statistics = "1"
 StatsBase = "0.34.6"
 StatsPlots = "0.15"
 Tables = "1.12.1"
-VarNames = "0.1.1"
+VarNames = "0.2"
 julia = "1.10.8"
+
+[sources]
+VarNames = {url = "https://github.com/JuliaBayes/VarNames.jl", rev = "py/results"}
