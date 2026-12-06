@@ -33,7 +33,7 @@ jobs:
         if: runner.arch == 'X64'
         shell: bash
         run: |
-          echo 'JULIA_CPU_TARGET=generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1)' >> "$GITHUB_ENV"
+          echo 'JULIA_CPU_TARGET=generic;x86-64-v3,clone_all;x86-64-v4,base(1)' >> "$GITHUB_ENV"
 
       - uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # 3.5.0
 
