@@ -18,7 +18,9 @@ In order to maintain some level of compatibility, FlexiChains v0.7 still defines
 The reason for these compatibility shims is mostly to ensure that there will be a version of FlexiChains that is compatible with both the old and new types (otherwise, it will be impossible to e.g. use Turing together with another package that requires the new types).
 However, for most users you should really just use v0.6 and not worry about all of this.
 
-This docs page will be updated if things change.
+FlexiChains v0.8 drops this compatibility shim entirely, and only supports the new types.
+We consider it very unlikely that this is a problem for users, because it already did not work with FlexiChains v0.7 (unless you were using the fork mentioned below).
+If this poses a genuine problem please let us know.
 
 ## For developers
 

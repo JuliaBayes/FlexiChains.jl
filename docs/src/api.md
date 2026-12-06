@@ -145,26 +145,6 @@ Please see the [converting to/from arrays page](@ref arrays).
 
 Please see the [samples page](./samples.md).
 
-## Integration with Turing.jl
-
-!!! warning
-
-    Note that if you are using Turing.jl with FlexiChains you almost certainly want to read [the docs for v0.6](https://juliabayes.org/FlexiChains.jl/v0.6).
-
-```@docs
-DynamicPPL.logprior
-DynamicPPL.loglikelihood
-DynamicPPL.logjoint
-DynamicPPL.returned
-DynamicPPL.predict
-DynamicPPL.pointwise_logdensities
-DynamicPPL.pointwise_loglikelihoods
-DynamicPPL.pointwise_prior_logdensities
-DynamicPPL.InitFromParams
-AbstractMCMC.from_samples
-AbstractMCMC.to_samples
-```
-
 ## Summaries
 
 The summaries interface is documented on the [summarising page](./summarising.md).

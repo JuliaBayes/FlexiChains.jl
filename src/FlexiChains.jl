@@ -104,12 +104,7 @@ Alias for `FlexiChain{Symbol}`.
 """
 const SymChain = FlexiChain{Symbol}
 
-# Don't export @varname to avoid clashes with Turing
-export VarName, @vn, VNChain, SymChain
-
-# Test utils, overloaded in DynamicPPLExt.
-function _make_prior_chain end
-function _make_posterior_chain end
+export VarName, @vn, @varname, VNChain, SymChain
 
 # Attempt to precompile _some_ stuff, especially for VarName. This cuts the TTFX by about
 # 2-3x.
