@@ -2,8 +2,32 @@
 
 ## Breaking changes
 
+### Plotting coverage levels
+
 Forest and pushforward plots now share default coverage levels of 66% and 89%.
 An informational message is shown when coverage is omitted; pass `levels` explicitly to choose it.
+
+# 0.7.4
+
+Fix `DimArray(::FlexiChain)` and `DimArray(::FlexiSummary)` (and the `Array` versions too) not working for containers of variables that weren't just plain Arrays.
+(This is a forward port of #418 / v0.6.45.)
+
+# 0.7.3
+
+Added a convenience method `FlexiChains.from_posteriordb(model_name::String)`, which loads the reference posterior for `model_name` from the default PosteriorDB database.
+
+Added `FlexiChains.available_posteriordb_references([db])`, which returns the names of all posteriors in the database that have a reference posterior.
+
+# 0.7.2
+
+Add compatibility with DocStringExtensions@0.10.
+
+# 0.7.1
+
+Fixes a bug in `pushforward_discrete` so that this function now applies custom settings for `alpha_limits` instead of always using the default.
+The default setting for `alpha_limits` is now listed in the docstrings of all three `pushforward_` functions.
+
+> > > > > > > main
 
 # 0.7
 
