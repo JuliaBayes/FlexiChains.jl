@@ -23,7 +23,7 @@ In general, the parameter names used in the chain are taken from Pigeons.
 In both cases, the log-density is stored as `Extra(:log_density)`.
 """
 function FlexiChains.from_pigeons(pt::Pigeons.PT)
-    sarr = FlexiChains._faithful_sample_array(pt)
+    sarr = _faithful_sample_array(pt)
     param_names = Pigeons.sample_names(pt)[1:(end-1)] # Drop logdensity.
     # Pigeons will generate String parameter names for Stan models, so we eagerly convert to
     # Symbol here. (Also, annoyingly, it puts the String names in a Vector{Any}, which this
@@ -48,7 +48,7 @@ end
 # Returns niters x nchains x nparams array (NOTE: this differs from `Pigeons.sample_array`
 # which returns niters x nparams x nchains). Also note that the last 'parameter' is the
 # log-density.
-function FlexiChains._faithful_sample_array(pt::Pigeons.PT)
+function _faithful_sample_array(pt::Pigeons.PT)
     # NOTE: chains_with_samples is internal -- but I can't inline its definition because it
     # itself uses internal stuff! The only way to fix this is to upstream this
     # implementation into Pigeons.sample_array. See issue above.

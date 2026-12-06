@@ -68,8 +68,6 @@ function downgrade end
 # Extended in Pigeons extension
 function from_pigeons end
 @public from_pigeons
-function _internal_from_pigeons end
-function _faithful_sample_array end
 
 # Extended in StanSample extension
 function from_stansample end
