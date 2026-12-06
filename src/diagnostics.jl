@@ -6,7 +6,7 @@ using MLJModelInterface: MLJModelInterface as MMI
     changerate(
         chain::FlexiChain;
         dims::Symbol=:both,
-        warn::Bool=true,
+        warn::Bool=false,
         split_varnames::Bool=true,
     )
 
@@ -27,7 +27,7 @@ The `dims` keyword argument controls how the per-chain results are combined:
 function changerate(
     chain::FlexiChain;
     dims::Symbol=:both,
-    warn::Bool=true,
+    warn::Bool=false,
     split_varnames::Bool=true,
 )
     per_chain = m -> map(_changerate, eachcol(m))

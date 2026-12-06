@@ -58,7 +58,7 @@ vector of intervals. In this case, a warning is emitted unless you pass
 function PosteriorStats.hdi(
     chn::FlexiChain{TKey};
     dims::Symbol=:both,
-    warn::Bool=true,
+    warn::Bool=false,
     split_varnames::Bool=true,
     split_interval::Bool=true,
     kwargs...,
@@ -94,7 +94,7 @@ a single statistic column named `eti` containing `IntervalSets.ClosedInterval`s.
 function PosteriorStats.eti(
     chn::FlexiChain{TKey};
     dims::Symbol=:both,
-    warn::Bool=true,
+    warn::Bool=false,
     split_varnames::Bool=true,
     split_interval::Bool=true,
     kwargs...,

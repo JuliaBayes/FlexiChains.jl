@@ -468,7 +468,7 @@ end
         chain::FlexiChain,
         funcs::AbstractVector;
         dims::Symbol=:both,
-        warn::Bool=true,
+        warn::Bool=false,
         split_varnames::Bool=true,
         drop_stat_dim::Bool=false,
     )
@@ -517,8 +517,8 @@ collapse(chn, [
 ```
 
 If a statistic function errors when applied to a key, the value for that statistic is
-`missing`. If all statistic functions error for a key, that key is skipped and a warning
-is issued. The warning can be suppressed by setting `warn=false`.
+`missing`. If all statistic functions error for a key, that key is skipped. Setting
+`warn=true` issues a warning for each skipped key.
 
 If any `CollapseFunction` does not support the requested `dims` (i.e., the corresponding field
 is `nothing`), an `ArgumentError` is thrown. If a `CollapseFunction` returns an output of the
@@ -536,7 +536,7 @@ function collapse(
     chain::FlexiChain{TKey},
     funcs::AbstractVector;
     dims::Symbol=:both,
-    warn::Bool=true,
+    warn::Bool=false,
     split_varnames::Bool=true,
     drop_stat_dim::Bool=false,
 ) where {TKey}
@@ -601,15 +601,14 @@ function _stat_docstring(func_name, short_name)
         $(func_name)(
             chain::FlexiChain{TKey};
             dims::Symbol=:both,
-            warn::Bool=true,
+            warn::Bool=false,
             split_varnames::Bool=true,
             kwargs...
         ) where {TKey}
 
     Calculate the $(short_name) across all iterations and chains for each key in
     the `chain`. If the statistic cannot be computed for a key, that key is
-    skipped and a warning is issued (which can be suppressed by setting
-    `warn=false`).
+    skipped (setting `warn=true` issues a warning for each skipped key).
 
     The `dims` keyword argument specifies which dimensions to collapse. The default value
     of `:both` collapses both the iteration and chain dimensions. Other valid values are
@@ -638,7 +637,7 @@ macro _forward_stat(make_collapse_func, func)
         function $(esc(func))(
             chn::FlexiChain{TKey};
             dims::Symbol=:both,
-            warn::Bool=true,
+            warn::Bool=false,
             split_varnames::Bool=true,
             kwargs...,
         ) where {TKey}
@@ -733,14 +732,14 @@ $(_stat_docstring("StatsBase.iqr", "interquartile range"))
         chain::FlexiChain{TKey},
         p;
         dims::Symbol=:both,
-        warn::Bool=true,
+        warn::Bool=false,
         split_varnames::Bool=true,
         kwargs...
     ) where {TKey}
 
 Calculate the quantile across all iterations and chains for each key in the `chain`. If it
-cannot be computed for a key, that key is skipped and a warning is issued (which can be
-suppressed by setting `warn=false`).
+cannot be computed for a key, that key is skipped (setting `warn=true` issues a warning for
+each skipped key).
 
 The `dims` keyword argument specifies which dimensions to collapse.
 - `:iter`: collapse the iteration dimension only
@@ -754,7 +753,7 @@ function Statistics.quantile(
     chn::FlexiChain{TKey},
     p;
     dims::Symbol=:both,
-    warn::Bool=true,
+    warn::Bool=false,
     split_varnames::Bool=true,
     kwargs...,
 ) where {TKey}
@@ -772,7 +771,7 @@ end
     StatsBase.summarystats(
         chain::FlexiChain{TKey};
         split_varnames::Bool=true,
-        warn::Bool=true,
+        warn::Bool=false,
     ) where {TKey}
 
 Compute a standard set of summary statistics for each key in the `chain`. The statistics include:
@@ -793,13 +792,12 @@ contain non-scalar values.
 
 If any of the statistics cannot be computed for a key, a `missing` value is returned. If
 _none_ of the statistics can be computed for a key, that key will be dropped from the
-resulting `FlexiSummary`, and a warning issued. The warning can be suppressed by setting
-`warn=false`.
+resulting `FlexiSummary`. Setting `warn=true` issues a warning for each dropped key.
 """
 function StatsBase.summarystats(
     chain::FlexiChain{TKey};
     split_varnames::Bool=true,
-    warn::Bool=true,
+    warn::Bool=false,
 ) where {TKey}
     _DEFAULT_SUMMARYSTAT_FUNCTIONS = [
         CollapseFunctionVec(Statistics.mean),
@@ -827,7 +825,7 @@ end
         lags::AbstractVector{<:Integer}=[1, 5, 10, 50],
         demean::Bool=true,
         dims::Symbol=:both,
-        warn::Bool=true,
+        warn::Bool=false,
         split_varnames::Bool=true,
     ) where {TKey}
 
@@ -847,7 +845,7 @@ per-chain results are combined:
 If a lag is greater than or equal to the number of iterations, the autocorrelation at that
 lag cannot be computed and is reported as `missing`. If the autocorrelation cannot be
 computed for a key at any lag (for example because the key is not real-valued), that key is
-skipped and a warning is issued (which can be suppressed by setting `warn=false`).
+skipped (setting `warn=true` issues a warning for each skipped key).
 
 The `demean` keyword argument is forwarded to [`StatsBase.autocor`](@extref); if `true`,
 the mean of each chain is subtracted before computing the autocorrelation.
@@ -863,7 +861,7 @@ function StatsBase.autocor(
     lags::AbstractVector{<:Integer}=[1, 5, 10, 50],
     demean::Bool=true,
     dims::Symbol=:both,
-    warn::Bool=true,
+    warn::Bool=false,
     split_varnames::Bool=true,
 ) where {TKey}
     allunique(lags) || throw(ArgumentError("`lags` must not contain duplicates"))
