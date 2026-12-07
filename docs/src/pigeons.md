@@ -12,7 +12,7 @@ Here is an example lifted from the [Pigeons docs](https://pigeons.run/stable/inp
     If you used a Turing / DynamicPPL model and want to load a Pigeons result into a FlexiChain, [please use FlexiChains v0.6](https://juliabayes.org/FlexiChains.jl/v0.6/pigeons).
 
 ```@example pigeons
-using Random
+using Random, FlexiChains, Pigeons, Distributions
 
 struct MyLogPotential
     n_trials::Int
