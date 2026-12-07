@@ -60,11 +60,6 @@ include("plots/makie.jl")
 function from_mcmcchains end
 @public from_mcmcchains
 
-# Extended in DynamicPPL extension
-function upgrade end
-function downgrade end
-@public upgrade, downgrade
-
 # Extended in Pigeons extension
 function from_pigeons end
 @public from_pigeons
