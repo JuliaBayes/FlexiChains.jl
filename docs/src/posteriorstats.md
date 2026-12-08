@@ -31,8 +31,10 @@ To make use of this, you will need to have a chain that contains log-likelihood 
 Specifically, instead of mapping `VarName`s to posterior samples, you will need to map them to log-likelihood values for each observation in your dataset.
 For example, if you have `x ~ Normal()` and `chn[@vn(x)]` contains the posterior samples for `x`, you will need to make a new chain `llike_chn` for which `llike_chn[@vn(x)] = logpdf.(Normal(), chn[@vn(x)])`.
 
-If you have a Turing model, this functionality is made much easier by the `DynamicPPL.pointwise_loglikelihoods` function.
-However, you almost certainly want to look at [the corresponding documentation page for FlexiChains v0.6](https://juliabayes.org/FlexiChains.jl/v0.6/posteriorstats), since Turing currently depends only on v0.6.
+!!! "Looking for Turing models?"
+
+    If you have a Turing model, this functionality is made much easier by the `DynamicPPL.pointwise_loglikelihoods` function.
+    However, you almost certainly want to look at [the corresponding documentation page for FlexiChains v0.6](https://juliabayes.org/FlexiChains.jl/v0.6/posteriorstats), since Turing currently depends only on v0.6.
 
 ## Docstrings
 
@@ -40,5 +42,4 @@ However, you almost certainly want to look at [the corresponding documentation p
 PosteriorStats.hdi(::FlexiChains.FlexiChain; kwargs...)
 PosteriorStats.eti(::FlexiChains.FlexiChain; kwargs...)
 PosteriorStats.loo(::FlexiChains.FlexiChain; kwargs...)
-PosteriorStats.loo(model::DynamicPPL.Model, posterior_chn::FlexiChains.FlexiChain; kwargs...)
 ```

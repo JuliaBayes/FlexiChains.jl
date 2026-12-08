@@ -14,7 +14,6 @@ using AbstractMCMC: AbstractMCMC
 using CairoMakie: CairoMakie, Makie
 using DataFrames: DataFrames
 using DimensionalData: DimensionalData
-using DynamicPPL: DynamicPPL
 using InferenceObjects: InferenceObjects
 using MCMCChains: MCMCChains
 using MCMCDiagnosticTools: MCMCDiagnosticTools
@@ -33,7 +32,6 @@ using VarNames: VarNames
 
 links = InterLinks(
     "DimensionalData" => "https://rafaqz.github.io/DimensionalData.jl/stable/",
-    "DynamicPPL" => "https://turinglang.org/DynamicPPL.jl/stable/",
     "MCMCDiagnosticTools" => "https://turinglang.org/MCMCDiagnosticTools.jl/stable/",
     "PosteriorDB" => "https://sethaxen.github.io/PosteriorDB.jl/stable/",
     "PosteriorStats" => "https://julia.arviz.org/PosteriorStats/stable/",
@@ -45,7 +43,6 @@ links = InterLinks(
 
 modules = [
     FlexiChains,
-    Base.get_extension(FlexiChains, :FlexiChainsDynamicPPLExt),
     Base.get_extension(FlexiChains, :FlexiChainsInferenceObjectsExt),
     Base.get_extension(FlexiChains, :FlexiChainsMCMCChainsExt),
     Base.get_extension(FlexiChains, :FlexiChainsMakieExt),
@@ -53,7 +50,6 @@ modules = [
     Base.get_extension(FlexiChains, :FlexiChainsPairPlotsExt),
     Base.get_extension(FlexiChains, :FlexiChainsPigeonsExt),
     Base.get_extension(FlexiChains, :FlexiChainsPosteriorDBExt),
-    Base.get_extension(FlexiChains, :FlexiChainsPosteriorStatsDynamicPPLExt),
     Base.get_extension(FlexiChains, :FlexiChainsPosteriorStatsExt),
     Base.get_extension(FlexiChains, :FlexiChainsRecipesBaseExt),
     Base.get_extension(FlexiChains, :FlexiChainsStanSampleExt),

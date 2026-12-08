@@ -15,7 +15,6 @@ else
         include("varname.jl")
         include("flatten.jl")
         include("ext/mcmcchains.jl")
-        include("ext/dynamicppl.jl")
         include("serialise.jl")
         include("stancsv.jl")
         include("ext/montecarlomeasurements.jl")
