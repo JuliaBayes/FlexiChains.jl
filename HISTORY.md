@@ -13,6 +13,12 @@ To construct a FlexiChain you should directly call the constructor.
 Forest and pushforward plots now share default coverage levels of 66% and 89%.
 An informational message is shown when coverage is omitted; pass `levels` explicitly to choose it.
 
+### Removal of AbstractPPL and DynamicPPL extensions
+
+The AbstractPPL and DynamicPPL extensions have been removed, along with support for `FlexiChain{<:AbstractPPL.VarName}`.
+It is almost certain that you were not using these extensions anyway, as Turing has not included compatibility with FlexiChains 0.7.
+**If you are a Turing user, you can continue using FlexiChains 0.6 where all the functionality still exists (and is maintained).**
+
 # 0.7.4
 
 Fix `DimArray(::FlexiChain)` and `DimArray(::FlexiSummary)` (and the `Array` versions too) not working for containers of variables that weren't just plain Arrays.
