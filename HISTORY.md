@@ -2,6 +2,25 @@
 
 ## Breaking changes
 
+### Conversions to/from FlexiChains
+
+The functions `to_nt_and_stats` and `to_vnt_and_stats` have been removed, together with the associated `AbstractMCMC.bundle_samples` methods, along with the AdvancedHMC extension which defined those methods for AdvancedHMC transitions.
+
+To construct a FlexiChain you should directly call the constructor.
+
+### Plotting coverage levels
+
+Forest and pushforward plots now share default coverage levels of 66% and 89%.
+An informational message is shown when coverage is omitted; pass `levels` explicitly to choose it.
+
+### Removal of AbstractPPL and DynamicPPL extensions
+
+The AbstractPPL and DynamicPPL extensions have been removed, along with support for `FlexiChain{<:AbstractPPL.VarName}`.
+It is almost certain that you were not using these extensions anyway, as Turing has not included compatibility with FlexiChains 0.7.
+**If you are a Turing user, you can continue using FlexiChains 0.6 where all the functionality still exists (and is maintained).**
+
+### Summary functions no longer warn by default
+
 The default for `warn` is now `false` for `summarystats`, `collapse`, `quantile`, `autocor`, `changerate`, `mean`, `median`, `std`, `var`, `minimum`, `maximum`, `sum`, `prod`, `ess`, `rhat`, `mcse`, `mad`, `geomean`, `harmmean`, `iqr`, and (with PosteriorStats loaded) `hdi` and `eti`.
 
 To keep the same behaviour as in previous versions, pass `warn=true`.

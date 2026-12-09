@@ -21,11 +21,8 @@ Tables = "bd369af6-aec1-5ad0-b16a-f7cc5008161c"
 VarNames = "09a315b2-63fc-4165-8d7f-d59368e770cc"
 
 [weakdeps]
-AbstractPPL = "7a57a42e-76ec-4ea3-a279-07e840d6d9cf"
-AdvancedHMC = "0bf59076-c3b1-5ca4-86bd-e02cd72cde3d"
 ComponentArrays = "b0b7db55-cfe3-40fc-9ded-d10e2dbeff66"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
-DynamicPPL = "366bfd00-2699-11ea-058f-f148b4cae6d8"
 InferenceObjects = "b5cf5a8d-e756-4ee3-b014-01d49d192c00"
 IntervalSets = "8197267c-284f-5f27-9208-e0e47529a953"
 KernelDensity = "5ab0869b-81aa-558d-bb23-cbf5423bbe9b"
@@ -41,19 +38,14 @@ StanSample = "c1514b29-d3a0-5178-b312-660c88baa699"
 StatsPlots = "f3b207a7-027a-5e70-b257-86293d7955fd"
 
 [extensions]
-FlexiChainsAbstractPPLExt = "AbstractPPL"
-FlexiChainsAdvancedHMCExt = ["AdvancedHMC", "DimensionalData"]
 FlexiChainsComponentArraysExt = ["ComponentArrays"]
-FlexiChainsDynamicPPLExt = ["DynamicPPL", "Random", "DimensionalData", "OrderedCollections", "Distributions", "AbstractPPL", "VarNames"]
 FlexiChainsInferenceObjectsExt = ["InferenceObjects", "DimensionalData", "OrderedCollections"]
 FlexiChainsMCMCChainsExt = ["MCMCChains", "OrderedCollections"]
 FlexiChainsMakieExt = ["Makie", "StatsBase", "KernelDensity"]
 FlexiChainsMonteCarloMeasurementsExt = ["MonteCarloMeasurements", "OrderedCollections"]
 FlexiChainsPairPlotsExt = ["PairPlots", "Makie"]
-FlexiChainsPigeonsDynamicPPLExt = ["Pigeons", "DynamicPPL", "AbstractMCMC"]
 FlexiChainsPigeonsExt = ["Pigeons"]
 FlexiChainsPosteriorDBExt = ["PosteriorDB", "OrderedCollections"]
-FlexiChainsPosteriorStatsDynamicPPLExt = ["PosteriorStats", "DynamicPPL"]
 FlexiChainsPosteriorStatsExt = ["PosteriorStats", "DimensionalData", "IntervalSets"]
 FlexiChainsRecipesBaseExt = ["RecipesBase", "StatsBase"]
 FlexiChainsStanSampleExt = ["StanSample"]
@@ -61,14 +53,11 @@ FlexiChainsStatsPlotsExt = ["StatsPlots", "DimensionalData"]
 
 [compat]
 AbstractMCMC = "5.10"
-AbstractPPL = "0.14, 0.15"
-AdvancedHMC = "0.8"
 ComponentArrays = "0.15"
 DelimitedFiles = "1"
 DimensionalData = "0.29.24, 0.30"
 Distributions = "0.25"
 DocStringExtensions = "0.9, 0.10"
-DynamicPPL = "0.41.6, 0.42"
 InferenceObjects = "0.4"
 IntervalSets = "0.5 - 0.7"
 KernelDensity = "0.6"
@@ -92,5 +81,8 @@ Statistics = "1"
 StatsBase = "0.34.6"
 StatsPlots = "0.15"
 Tables = "1.12.1"
-VarNames = "0.1.1"
+VarNames = "0.2"
 julia = "1.10.8"
+
+[sources]
+VarNames = {url = "https://github.com/JuliaBayes/VarNames.jl", rev = "py/results"}

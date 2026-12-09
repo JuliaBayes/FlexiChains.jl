@@ -22,14 +22,6 @@ using VarNames: VarNames
 @testset verbose = true "interface.jl" begin
     @info "Testing interface.jl"
 
-    @testset "Draw roundtrip" begin
-        draws = fill(VarNames.Draw(VarNames.VarNamedTuple(x=1.0), (lp=-2.0,)), 2, 1)
-        chain = AbstractMCMC.from_samples(FlexiChain{VarName}, draws)
-        restored = AbstractMCMC.to_samples(VarNames.Draw, chain)
-        @test VarNames.parameters.(restored) == VarNames.parameters.(draws)
-        @test VarNames.extras.(restored) == VarNames.extras.(draws)
-    end
-
     @testset "show doesn't error" begin
         ds = [
             Dict(Parameter(:a) => 1, Extra(:hello) => 3.0),

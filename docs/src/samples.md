@@ -45,7 +45,7 @@ The function [`FlexiChains.values_at`](@ref) is at the core of this transformati
 Given iteration and chain indices (as keyword arguments), it returns some container that holds all the values for a given iteration.
 
 ```@example samples
-draw = FlexiChains.values_at(chn; iter=5, chain=1)
+iout = FlexiChains.values_at(chn; iter=5, chain=1)
 ```
 
 There is a subtlety here in that the exact type of the container returned depends on what is stored in the chain.
@@ -55,23 +55,22 @@ There is a subtlety here in that the exact type of the container returned depend
     For the interested reader, or if you are developing FlexiChains, this is determined by the _structures_ stored in the chain, which are meant to be a 'template' for the container.
     If you are just a user who has obtained a `FlexiChain` from some library, should not need to worry about this, as the structures should be set up correctly for you by that library.
 
-For chains that have parameter type `VarName`, i.e. a `VNChain`, the returned container should usually be a [`VarNames.Draw`](@extref).
-This is a struct that separately stores the parameters and the stats as a [`VarNames.VarNamedTuple`](@extref) and a `NamedTuple` respectively.
+For chains that have parameter type `VarName`, i.e. a `VNChain`, the returned container should usually be a [`VarNames.InferenceOutput`](@extref).
 
-!!! note "Not getting a `Draw`?"
+!!! note "Not getting an `InferenceOutput`?"
 
     If you instead get an `OrderedDict`, you _should_ probably report this as a bug to the library that produced the chain.
 
 For more information about these types, the reader is referred to the [VarNames.jl docs](https://juliabayes.org/VarNames.jl/stable/).
 The key point here is that this is a high-fidelity representation of the data.
-You can access the parameters and extras separately:
+You can access each individual component of this using accessor functions:
 
 ```@example samples
-ps = FlexiChains.parameters(draw)
+ps = FlexiChains.parameters(iout)
 ```
 
 ```@example samples
-FlexiChains.extras(draw)
+FlexiChains.extras(iout)
 ```
 
 The parameter `VarNamedTuple` can be further indexed into with `VarName`s to obtain the values of individual parameters.
@@ -109,7 +108,7 @@ FlexiChains.parameters_at(chn; iter=5, chain=1)
 
 This is exactly the same as `values_at`, except that it only returns the parameters.
 
-!!! note "Not getting a VarNamedTuple"
+!!! note "Not getting a `VarNamedTuple`?"
 
     Just as above, if you instead get an `OrderedDict`, you should *probably* report this as a bug to the library that produced the chain.
 
@@ -127,7 +126,7 @@ All of DimensionalData's selectors also work:
 FlexiChains.parameters_at(chn; iter=Not(1..8), chain=1)
 ```
 
-This also means that you can convert a `VNChain` back into an `Array` of `Draw` objects by passing `:` for both the iteration and chain indices.
+This also means that you can convert a `VNChain` back into an `Array` of `InferenceOutput` objects by passing `:` for both the iteration and chain indices.
 
 ```@example samples
 FlexiChains.values_at(chn; iter=:, chain=:)

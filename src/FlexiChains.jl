@@ -41,7 +41,6 @@ include("interface/transform.jl")
 include("varname.jl")
 include("example_chain.jl")
 include("flatten.jl")
-include("conversions.jl")
 include("stancsv.jl")
 
 # These denote the 'special' keys that we use for Turing.jl return values
@@ -61,16 +60,9 @@ include("plots/makie.jl")
 function from_mcmcchains end
 @public from_mcmcchains
 
-# Extended in DynamicPPL extension
-function upgrade end
-function downgrade end
-@public upgrade, downgrade
-
 # Extended in Pigeons extension
 function from_pigeons end
 @public from_pigeons
-function _internal_from_pigeons end
-function _faithful_sample_array end
 
 # Extended in StanSample extension
 function from_stansample end
@@ -105,12 +97,7 @@ Alias for `FlexiChain{Symbol}`.
 """
 const SymChain = FlexiChain{Symbol}
 
-# Don't export @varname to avoid clashes with Turing
-export VarName, @vn, VNChain, SymChain
-
-# Test utils, overloaded in DynamicPPLExt.
-function _make_prior_chain end
-function _make_posterior_chain end
+export VarName, @vn, @varname, VNChain, SymChain
 
 # Attempt to precompile _some_ stuff, especially for VarName. This cuts the TTFX by about
 # 2-3x.

@@ -7,7 +7,6 @@ Pkg.add(url="https://github.com/Julia-Tempering/Pigeons.jl", rev="main")
 using FlexiChains: FlexiChains, VNChain, @vn, Extra
 using BridgeStan
 using Pigeons
-using DynamicPPL
 import DifferentiationInterface # to trigger ext loading
 using Distributions
 using Random
@@ -48,45 +47,28 @@ using Test
         @test eltype(chn[:log_density]) == Float64
     end
 
-    @testset "With Turing model" begin
-        @model function f(n_trials, n_successes)
-            p1 ~ filldist(Uniform(0, 1), 1, 2)
-            n_successes ~ Binomial(n_trials, prod(p1))
-            return n_successes
-        end
-        my_turing_target = TuringLogPotential(f(100, 50))
-        pt = pigeons(; target=my_turing_target, record=[traces])
-
-        chn = FlexiChains.from_pigeons(pt)
-        @test chn isa FlexiChains.FlexiChain{DynamicPPL.VarName}
-        @test only(FlexiChains.parameters(chn)) == @varname(p1)
-        sample = first(chn[@varname(p1)])
-        @test size(sample) == (1, 2)
-        for lp in (:logprior, :loglikelihood, :logjoint)
-            @test Extra(lp) in keys(chn)
-            @test eltype(chn[lp]) == Float64
-        end
-    end
-
     @testset "Discrete parameters" begin
-        @model function g()
-            x ~ Normal()
-            y ~ Poisson(1.0)
-            1.0 ~ Normal(x + y)
-        end
-        pt = pigeons(; target=TuringLogPotential(g()), record=[traces])
-
-        # Check that discrete variables are correctly handled (this essentially tests the
-        # `_faithful_sample_array` function). If we used `Pigeons.sample_array` then `y`
-        # would be converted to `Float64`.
-        chn = FlexiChains.from_pigeons(pt)
-        @test chn isa FlexiChains.FlexiChain{DynamicPPL.VarName}
-        @test eltype(chn[@varname(x)]) == Float64
-        @test eltype(chn[@varname(y)]) == Int
-        for lp in (:logprior, :loglikelihood, :logjoint)
-            @test Extra(lp) in keys(chn)
-            @test eltype(chn[lp]) == Float64
-        end
+        # TODO(penelopeysm): This relies on a DynamicPPL model. Re-add this if/when Wren has
+        # an example.
+        #
+        # @model function g()
+        #     x ~ Normal()
+        #     y ~ Poisson(1.0)
+        #     1.0 ~ Normal(x + y)
+        # end
+        # pt = pigeons(; target=TuringLogPotential(g()), record=[traces])
+        #
+        # # Check that discrete variables are correctly handled (this essentially tests the
+        # # `_faithful_sample_array` function). If we used `Pigeons.sample_array` then `y`
+        # # would be converted to `Float64`.
+        # chn = FlexiChains.from_pigeons(pt)
+        # @test chn isa FlexiChains.FlexiChain{DynamicPPL.VarName}
+        # @test eltype(chn[@varname(x)]) == Float64
+        # @test eltype(chn[@varname(y)]) == Int
+        # for lp in (:logprior, :loglikelihood, :logjoint)
+        #     @test Extra(lp) in keys(chn)
+        #     @test eltype(chn[lp]) == Float64
+        # end
     end
 
     @testset "Stan model" begin
