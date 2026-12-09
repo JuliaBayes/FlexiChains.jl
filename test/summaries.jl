@@ -1128,7 +1128,7 @@ const MEAN_STD = [CollapseFunctionVec(mean), CollapseFunctionVec(std)]
         expected_per_chain = autocor(xs, lags)
 
         @testset "dims=:both averages over chains" begin
-            ac = @test_logs (:warn, r"skipping key") autocor(chn; lags=lags)
+            ac = @test_logs (:warn, r"skipping key") autocor(chn; lags=lags, warn=true)
             @test ac isa FlexiSummary{Symbol}
             @test parent(FlexiChains.stat_indices(ac)) == [:lag1, :lag5, :lag10]
             @test ac[:x] ≈ vec(mean(expected_per_chain; dims=2))
