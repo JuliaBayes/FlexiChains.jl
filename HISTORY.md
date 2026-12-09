@@ -1,7 +1,10 @@
-# 0.7.5
+# 0.8
+
+## Breaking changes
 
 The default for `warn` is now `false` for `summarystats`, `collapse`, `quantile`, `autocor`, `changerate`, `mean`, `median`, `std`, `var`, `minimum`, `maximum`, `sum`, `prod`, `ess`, `rhat`, `mcse`, `mad`, `geomean`, `harmmean`, `iqr`, and (with PosteriorStats loaded) `hdi` and `eti`.
-To get the same behaviour as in previous versions, pass `warn=true`.
+
+To keep the same behaviour as in previous versions, pass `warn=true`.
 
 # 0.7.4
 
