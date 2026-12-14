@@ -1,3 +1,8 @@
+# 0.7.5
+
+Add `hash` methods for `Parameter` and `Extra`.
+This fixes an issue where chains could not be serialised in one session and then deserialised in a new session with a different Julia environment.
+
 # 0.7.4
 
 Fix `DimArray(::FlexiChain)` and `DimArray(::FlexiSummary)` (and the `Array` versions too) not working for containers of variables that weren't just plain Arrays.
