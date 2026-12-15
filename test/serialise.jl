@@ -39,20 +39,31 @@ end
         end
     end
 
+    # https://github.com/JuliaIO/JLD2.jl/issues/751
+    jld2_broken = VERSION >= v"1.14-"
+
     @testset "JLD2.jl" begin
         @testset "FlexiChain" begin
             fname = Base.Filesystem.tempname() * ".jld2"
             jldsave(fname; chain)
-            chain2 = load(fname, "chain")
-            test_isequal_and_same_keys(chain, chain2)
+            if jld2_broken
+                @test_broken load(fname, "chain") isa FlexiChain
+            else
+                chain2 = load(fname, "chain")
+                test_isequal_and_same_keys(chain, chain2)
+            end
         end
 
         @testset "FlexiSummary" begin
             fs = summarystats(chain)
             fname = Base.Filesystem.tempname() * ".jld2"
             jldsave(fname; fs)
-            fs2 = load(fname, "fs")
-            test_isequal_and_same_keys(fs, fs2)
+            if jld2_broken
+                @test_broken load(fname, "fs") isa FlexiSummary
+            else
+                fs2 = load(fname, "fs")
+                test_isequal_and_same_keys(fs, fs2)
+            end
         end
     end
 end

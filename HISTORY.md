@@ -1,3 +1,7 @@
+# 0.6.46
+
+Add `hash` methods for `Parameter` and `Extra`. This fixes the issue that chains could not be serialised in one session and then deserialised in a new session.
+
 # 0.6.45
 
 Fix `DimArray(::FlexiChain)` and `DimArray(::FlexiSummary)` (and the `Array` versions too) not working for containers of variables that weren't just plain Arrays.

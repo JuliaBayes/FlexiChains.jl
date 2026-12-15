@@ -89,6 +89,7 @@ struct Parameter{T}
     name::T
 end
 Base.show(io::IO, p::Parameter) = print(io, "Parameter(", repr(p.name), ")")
+Base.hash(p::Parameter, h::UInt) = hash(p.name, hash("Parameter", h))
 
 """
     FlexiChains.get_name(p::Parameter{T})::T
@@ -122,6 +123,7 @@ struct Extra{T}
     name::T
 end
 Base.show(io::IO, e::Extra) = print(io, "Extra(", repr(e.name), ")")
+Base.hash(e::Extra, h::UInt) = hash(e.name, hash("Extra", h))
 get_name(e::Extra) = e.name
 """
     Base.Symbol(e::Extra)
