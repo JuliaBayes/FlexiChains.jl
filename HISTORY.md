@@ -1,6 +1,7 @@
 # 0.6.46
 
-Add `hash` methods for `Parameter` and `Extra`. This fixes the issue that chains could not be serialised in one session and then deserialised in a new session.
+Add `hash` methods for `Parameter` and `Extra`.
+This fixes an issue where chains could not be serialised in one session and then deserialised in a new session with a different Julia environment.
 
 # 0.6.45
 
