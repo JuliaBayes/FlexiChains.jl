@@ -58,8 +58,12 @@ end
             fs = summarystats(chain)
             fname = Base.Filesystem.tempname() * ".jld2"
             jldsave(fname; fs)
-            fs2 = load(fname, "fs")
-            test_isequal_and_same_keys(fs, fs2)
+            if jld2_broken
+                @test_broken load(fname, "fs") isa FlexiSummary
+            else
+                fs2 = load(fname, "fs")
+                test_isequal_and_same_keys(fs, fs2)
+            end
         end
     end
 end
