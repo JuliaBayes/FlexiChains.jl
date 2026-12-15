@@ -151,7 +151,7 @@ end
 function chain_quantile_bands(
     chn::FlexiChain,
     probs::AbstractVector{<:Real};
-    warn::Bool=true,
+    warn::Bool=false,
 )
     fs = Statistics.quantile(chn, probs; dims=:iter, warn=warn, split_varnames=false)
     da = DD.DimArray(fs; split_varnames=false)
