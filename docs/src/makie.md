@@ -252,10 +252,10 @@ These plots are based on Michael Betancourt's [`mcmc_visualization_tools`](https
     Please do check it out!
 
 A *pushforward* distribution is obtained by mapping a function over a distribution: specifically, if some random variable `θ` has distribution `p(θ)`, then the pushforward of `θ` through a function `f` is the distribution of `Y = f(θ)`.
-The function `f` is a generative function that is most easily obtained from a probabilistic programming language.
 
 In Bayesian inference, we're often interested in taking posterior draws `θ ~ p(θ | D)` (as represented in a chain) and pushing this through some function `f` to obtain a new distribution.
 For example, `f` may be the function which generates posterior predictive draws, in which case the pushforward distribution is the posterior predictive distribution.
+This function is most conveniently obtained from a probabilistic programming language; indeed in the Wren.jl example linked above, Wren is responsible for generating draws of `f` from draws of `θ`.
 
 Each parameter draw `θ` yields a different draw of `f`, so the spread of `f` inherits posterior uncertainty.
 The pushforward plots in this section visualise that uncertainty as nested quantile bands, displayed as either a fitted curve (`pushforward_continuous`), per-group summaries (`pushforward_discrete`), or predictive histograms (`pushforward_hist`).
