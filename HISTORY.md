@@ -1,3 +1,7 @@
+# 0.7.6
+
+Documentation updates only.
+
 # 0.7.5
 
 Add `hash` methods for `Parameter` and `Extra`.

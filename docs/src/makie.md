@@ -244,11 +244,15 @@ Makie.save("ridgeline_makie.png", ans.figure); # hide
 ## [Pushforward plots](@id pf-plots)
 
 These plots are based on Michael Betancourt's [`mcmc_visualization_tools`](https://github.com/betanalpha/mcmc_visualization_tools).
-We include a worked example to motivate and demonstrate the use of these plots.
 
-### Example
+!!! note "Worked example"
+
+    The documentation of these plots in FlexiChains is mostly focused on the API and a formal description.
+    For a more intuitive explanation of the ideas behind these plots, we also have a worked example in the [Wren.jl documentation](https://juliabayes.org/Wren.jl/stable/tutorials/workflow/), explaining how these plots can be used in conjunction with a probabilistic programming language.
+    Please do check it out!
 
 A *pushforward* distribution is obtained by mapping a function over a distribution: specifically, if some random variable `θ` has distribution `p(θ)`, then the pushforward of `θ` through a function `f` is the distribution of `Y = f(θ)`.
+The function `f` is a generative function that is most easily obtained from a probabilistic programming language.
 
 In Bayesian inference, we're often interested in taking posterior draws `θ ~ p(θ | D)` (as represented in a chain) and pushing this through some function `f` to obtain a new distribution.
 For example, `f` may be the function which generates posterior predictive draws, in which case the pushforward distribution is the posterior predictive distribution.
