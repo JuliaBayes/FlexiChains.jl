@@ -1,3 +1,7 @@
+# 0.7.7
+
+Documentation updates only.
+
 # 0.7.6
 
 Documentation updates only.
