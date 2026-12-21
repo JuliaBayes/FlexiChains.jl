@@ -41,7 +41,7 @@ links = InterLinks(
     "Plots" => "https://docs.juliaplots.org/stable/",
     "StatsBase" => "https://juliastats.org/StatsBase.jl/stable/",
     "Julia" => "https://docs.julialang.org/en/v1/",
-    "VarNames" => "https://juliabayes.org/VarNames.jl/stable/",
+    "VarNames" => "https://juliabayes.org/VarNames.jl/v0.1/",
 )
 
 modules = [
