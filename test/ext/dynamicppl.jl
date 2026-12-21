@@ -15,6 +15,7 @@ using Test
 using VarNames: VarNames
 
 const OldVNChain = FlexiChains.FlexiChain{DynamicPPL.VarName}
+struct _BundleTestSampler <: AbstractMCMC.AbstractSampler end
 _LOGPRIOR_KEY = Extra(:logprior)
 _LOGLIKELIHOOD_KEY = Extra(:loglikelihood)
 _LOGJOINT_KEY = Extra(:logjoint)
@@ -674,6 +675,65 @@ _LOGJOINT_KEY = Extra(:logjoint)
         @test back_chn._structures == old_chn._structures
         # The downgraded chain works with DynamicPPL functions
         @test DynamicPPL.returned(model, back_chn) == DynamicPPL.returned(model, old_chn)
+    end
+
+    @testset "columnar bundling edge cases" begin
+        @model function _simple()
+            x ~ Normal()
+            return y ~ Normal(x)
+        end
+        m = _simple()
+        spl = _BundleTestSampler()
+
+        # Draw 1 has empty stats (`NamedTuple()`), remaining draws have populated stats
+        # (e.g. `HMC` or `NUTS` with `discard_adapt=false`).
+        ts_empty_first = [
+            DynamicPPL.ParamsWithStats(
+                VarNamedTuple(; x=Float64(i), y=Float64(2i)),
+                i == 1 ? NamedTuple() : (; lp=-Float64(i), accept=true),
+            ) for i in 1:5
+        ]
+        chn = AbstractMCMC.bundle_samples(ts_empty_first, m, spl, nothing, OldVNChain)
+        @test collect(keys(chn)) ==
+              [Parameter(@varname(x)), Parameter(@varname(y)), Extra(:lp), Extra(:accept)]
+        @test chn[@varname(x)][:, 1] == [1.0, 2.0, 3.0, 4.0, 5.0]
+        @test ismissing(chn[Extra(:lp)][1, 1])
+        @test chn[Extra(:lp)][2:5, 1] == [-2.0, -3.0, -4.0, -5.0]
+        @test ismissing(chn[Extra(:accept)][1, 1])
+        @test all(==(true), chn[Extra(:accept)][2:5, 1])
+
+        # Varying parameter value types across draws (Int and Float64) fall back cleanly
+        # and promote consistently.
+        ts_mixed = [
+            DynamicPPL.ParamsWithStats(VarNamedTuple(; x=1), (; a=1)),
+            DynamicPPL.ParamsWithStats(VarNamedTuple(; x=2.5), (; a=2.5)),
+        ]
+        chn_mixed = AbstractMCMC.bundle_samples(ts_mixed, m, spl, nothing, OldVNChain)
+        @test chn_mixed[@varname(x)][:, 1] == [1.0, 2.5]
+        @test chn_mixed[Extra(:a)][:, 1] == [1.0, 2.5]
+
+        # Varying parameter keys across draws fall back cleanly and preserve missing entries.
+        ts_varying = [
+            DynamicPPL.ParamsWithStats(VarNamedTuple(; x=1.0), (; lp=-1.0)),
+            DynamicPPL.ParamsWithStats(VarNamedTuple(; x=2.0, y=3.0), (; lp=-2.0)),
+        ]
+        chn_var = AbstractMCMC.bundle_samples(ts_varying, m, spl, nothing, OldVNChain)
+        @test chn_var[@varname(x)][:, 1] == [1.0, 2.0]
+        @test ismissing(chn_var[@varname(y)][1, 1])
+        @test chn_var[@varname(y)][2, 1] == 3.0
+
+        # Multi-chain `from_samples` with empty stats on iteration 1 of each chain.
+        mat_empty_first = [
+            DynamicPPL.ParamsWithStats(
+                VarNamedTuple(; x=Float64(i + 10j)),
+                i == 1 ? NamedTuple() : (; lp=-Float64(i + j)),
+            ) for i in 1:4, j in 1:2
+        ]
+        chn_mat = AbstractMCMC.from_samples(OldVNChain, mat_empty_first)
+        @test size(chn_mat) == (4, 2)
+        @test all(ismissing, chn_mat[Extra(:lp)][1, :])
+        @test chn_mat[Extra(:lp)][2:4, 1] == [-3.0, -4.0, -5.0]
+        @test chn_mat[Extra(:lp)][2:4, 2] == [-4.0, -5.0, -6.0]
     end
 end
 
