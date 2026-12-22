@@ -41,7 +41,7 @@ Pigeons = {rev = "main", url = "https://github.com/Julia-Tempering/Pigeons.jl"}
 
 [compat]
 AbstractMCMC = "5.14"
-AdvancedHMC = "0.8.3"
+AdvancedHMC = "0.8.3, 0.9"
 AlgebraOfGraphics = "0.12, 0.13"
 Bijectors = "0.15, 0.16"
 CairoMakie = "0.15"
@@ -59,7 +59,7 @@ InferenceObjects = "0.4"
 JLD2 = "0.6.4"
 LinearAlgebra = "1"
 LogDensityProblems = "2.2.0"
-MCMCChains = "7"
+MCMCChains = "7, 8.1"
 MCMCDiagnosticTools = "0.3"
 MonteCarloMeasurements = "1"
 PDMats = "0.11"
