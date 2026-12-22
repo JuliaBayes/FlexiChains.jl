@@ -734,6 +734,54 @@ _LOGJOINT_KEY = Extra(:logjoint)
         @test all(ismissing, chn_mat[Extra(:lp)][1, :])
         @test chn_mat[Extra(:lp)][2:4, 1] == [-3.0, -4.0, -5.0]
         @test chn_mat[Extra(:lp)][2:4, 2] == [-4.0, -5.0, -6.0]
+
+        # Plain `VarNamedTuple` transitions (no stats) use the flat fast path.
+        ts_vnts = [VarNamedTuple(; x=Float64(i), y=Float64(2i)) for i in 1:4]
+        chn_vnts = AbstractMCMC.bundle_samples(ts_vnts, m, spl, nothing, OldVNChain)
+        @test collect(keys(chn_vnts)) == [Parameter(@varname(x)), Parameter(@varname(y))]
+        @test chn_vnts[@varname(x)][:, 1] == [1.0, 2.0, 3.0, 4.0]
+        @test chn_vnts[@varname(y)][:, 1] == [2.0, 4.0, 6.0, 8.0]
+        @test FlexiChains.parameters_at(chn_vnts; iter=2, chain=1) == ts_vnts[2]
+
+        # All-empty stats `ParamsWithStats` produce no `Extra` columns.
+        ts_all_empty_stats = [
+            DynamicPPL.ParamsWithStats(VarNamedTuple(; x=Float64(i)), NamedTuple()) for
+            i in 1:3
+        ]
+        chn_empty_stats =
+            AbstractMCMC.bundle_samples(ts_all_empty_stats, m, spl, nothing, OldVNChain)
+        @test collect(keys(chn_empty_stats)) == [Parameter(@varname(x))]
+        @test chn_empty_stats[@varname(x)][:, 1] == [1.0, 2.0, 3.0]
+
+        # Non-flat transitions (sparse `PartialArray` and nested `VarNamedTuple`) fall back
+        # to the dictionary path and preserve skeletons for `parameters_at` / `values_at`.
+        @model function _sparse_nested()
+            a = zeros(3)
+            a[2] ~ Normal()
+            b = (; c=0.0)
+            return b.c ~ Normal()
+        end
+        ms = _sparse_nested()
+        ts_nonflat = [DynamicPPL.ParamsWithStats(InitFromPrior(), ms) for _ in 1:4]
+        chn_nonflat = AbstractMCMC.bundle_samples(ts_nonflat, ms, spl, nothing, OldVNChain)
+        @test Set(FlexiChains.parameters(chn_nonflat)) ==
+              Set([@varname(a[2]), @varname(b.c)])
+        for i in 1:4
+            @test FlexiChains.parameters_at(chn_nonflat; iter=i, chain=1) ==
+                  ts_nonflat[i].params
+            @test FlexiChains.values_at(chn_nonflat; iter=i, chain=1) == ts_nonflat[i]
+        end
+
+        # Empty transitions vector falls back cleanly.
+        chn_empty = AbstractMCMC.bundle_samples(
+            DynamicPPL.ParamsWithStats[],
+            m,
+            spl,
+            nothing,
+            OldVNChain,
+        )
+        @test size(chn_empty) == (0, 1)
+        @test isempty(keys(chn_empty))
     end
 end
 

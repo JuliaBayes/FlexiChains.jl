@@ -97,205 +97,177 @@ function to_oldvnt_and_stats(vnt::DynamicPPL.VarNamedTuple)
     return (vnt, (;))
 end
 
-function _dicts_and_structures(vnts_and_stats::AbstractArray)
-    dicts = map(vnts_and_stats) do (vnt, stat)
-        d = OrderedDict{ParameterOrExtra{<:VarName},Any}(
-            Parameter(vn) => val for (vn, val) in pairs(vnt)
-        )
-        for (stat_vn, stat_val) in pairs(stat)
-            d[Extra(stat_vn)] = stat_val
+@noinline function _is_flat_vnt(@nospecialize(vnt::DynamicPPL.VarNamedTuple))
+    data = vnt.data
+    for k in 1:nfields(data)
+        v = getfield(data, k)
+        if v isa DynamicPPL.VarNamedTuple ||
+           v isa DynamicPPL.VarNamedTuples.PartialArray ||
+           (
+               isdefined(DynamicPPL.VarNamedTuples, :ArrayLikeBlock) &&
+               v isa DynamicPPL.VarNamedTuples.ArrayLikeBlock
+           ) ||
+           (
+               isdefined(DynamicPPL.VarNamedTuples, :PartialTuple) &&
+               v isa DynamicPPL.VarNamedTuples.PartialTuple
+           )
+            return false
         end
-        d
     end
-    structures = map(DynamicPPL.skeleton ∘ first, vnts_and_stats)
-    return dicts, reshape(structures, size(vnts_and_stats, 1), size(vnts_and_stats, 2))
-end
-
-function _fill_flat_vnt_col!(
-    col::Matrix{T},
-    vnts_and_stats::AbstractArray,
-    ::Type{V},
-    ::Val{S},
-) where {T,V,S}
-    pos = 0
-    for item in vnts_and_stats
-        pos += 1
-        vnt = first(item)::V
-        @inbounds col[pos] = getfield(vnt.data, S)
-    end
-    return col
-end
-
-function _fill_stat_col!(
-    col::Matrix{T},
-    vnts_and_stats::AbstractArray,
-    ::Type{ST},
-    ::Val{S},
-) where {T,ST,S}
-    pos = 0
-    for item in vnts_and_stats
-        pos += 1
-        stat = last(item)::ST
-        @inbounds col[pos] = getfield(stat, S)
-    end
-    return col
-end
-
-function _fill_stat_col_maybe_empty!(
-    col::Matrix{Union{Missing,T}},
-    vnts_and_stats::AbstractArray,
-    ::Type{ST},
-    ::Val{S},
-) where {T,ST,S}
-    pos = 0
-    for item in vnts_and_stats
-        pos += 1
-        stat = last(item)
-        @inbounds col[pos] = isempty(stat) ? missing : getfield(stat::ST, S)
-    end
-    return col
-end
-
-@inline function _try_set_col!(col::Matrix{T}, pos::Int, val) where {T}
-    val isa T || return false
-    @inbounds col[pos] = val
     return true
 end
 
-function _try_columnar_stats(vnts_and_stats::AbstractArray, niters::Int, nchains::Int)
-    stat_ref = nothing
-    has_empty = false
-    for (_, stat) in vnts_and_stats
-        if isempty(stat)
-            has_empty = true
-        elseif stat_ref === nothing
-            stat_ref = stat
-        elseif typeof(stat) !== typeof(stat_ref)
-            return nothing
-        end
-    end
-    if stat_ref === nothing
-        return Pair{Extra,Matrix}[]
-    end
-    stat_keys = keys(stat_ref)
-    ST = typeof(stat_ref)
-    cols = Vector{Pair{Extra,Matrix}}(undef, length(stat_keys))
-    for (k, sym) in enumerate(stat_keys)
-        T = typeof(getfield(stat_ref, sym))
-        col = if has_empty
-            _fill_stat_col_maybe_empty!(
-                Matrix{Union{Missing,T}}(undef, niters, nchains),
-                vnts_and_stats,
-                ST,
-                Val(sym),
-            )
-        else
-            _fill_stat_col!(Matrix{T}(undef, niters, nchains), vnts_and_stats, ST, Val(sym))
-        end
-        cols[k] = Extra(sym) => col
-    end
-    return cols
-end
-
-function _try_columnar_data_and_structures(
-    vnts_and_stats::AbstractArray,
+@noinline function _dicts_and_structures(
+    @nospecialize(transitions::AbstractArray),
     niters::Int,
     nchains::Int,
 )
-    isempty(vnts_and_stats) && return nothing
-
-    # Fast check for stats columns (supports both uniform stats and draws where some
-    # iterations have empty `NamedTuple()` stats, such as step 0 of HMC).
-    stat_pairs = _try_columnar_stats(vnts_and_stats, niters, nchains)
-    stat_pairs === nothing && return nothing
-
-    vnt1 = first(first(vnts_and_stats))
-    V = typeof(vnt1)
-    skel1 = DynamicPPL.skeleton(vnt1)
-
-    # Ultra-fast path: every draw has the exact same concrete flat `VarNamedTuple` type
-    # (no `PartialArray`, `PartialTuple`, or nested `VarNamedTuple`), so each field of
-    # `vnt.data` maps directly to one `Parameter(VarName{sym}())` column with no `pairs`
-    # traversal and an empty skeleton on every draw.
-    all_same_vnt_type = all(x -> typeof(first(x)) === V, vnts_and_stats)
-    if all_same_vnt_type &&
-       skel1 === DynamicPPL.VarNamedTuple() &&
-       all(isconcretetype, fieldtypes(typeof(vnt1.data))) &&
-       all(v -> !(v isa VarNamedTuple), values(vnt1.data))
-        param_vns = VarName[vn for (vn, _) in pairs(vnt1)]
-        data_names = keys(vnt1.data)
-        if length(param_vns) == length(data_names) && all(
-            i ->
-                AbstractPPL.getsym(param_vns[i]) === data_names[i] &&
-                AbstractPPL.getoptic(param_vns[i]) === AbstractPPL.Iden(),
-            eachindex(param_vns),
-        )
-            data = OrderedDict{ParameterOrExtra{<:VarName},Matrix}()
-            sizehint!(data, length(data_names) + length(stat_pairs))
-            for (i, sym) in enumerate(data_names)
-                T = typeof(getfield(vnt1.data, sym))
-                col = _fill_flat_vnt_col!(
-                    Matrix{T}(undef, niters, nchains),
-                    vnts_and_stats,
-                    V,
-                    Val(sym),
-                )
-                data[Parameter(param_vns[i])] = col
-            end
-            for (ek, col) in stat_pairs
-                data[ek] = col
-            end
-            structures = fill(skel1, niters, nchains)
-            return data, structures
-        end
-    end
-
-    # General columnar path (handles sparse / nested `VarNamedTuple`s with constant schema
-    # across draws without allocating per-draw `OrderedDict`s).
-    param_vns = VarName[]
-    param_cols = Matrix[]
-    for (vn, val) in pairs(vnt1)
-        push!(param_vns, vn)
-        col = Matrix{typeof(val)}(undef, niters, nchains)
-        col[1] = val
-        push!(param_cols, col)
-    end
-    nparams = length(param_vns)
-    structures = Matrix{typeof(skel1)}(undef, niters, nchains)
-    structures[1] = skel1
-
+    dicts = Array{OrderedDict{ParameterOrExtra{<:VarName},Any}}(undef, niters, nchains)
+    structures = Matrix{Any}(undef, niters, nchains)
     pos = 0
-    for (vnt, _) in vnts_and_stats
+    for tr in transitions
         pos += 1
-        pos == 1 && continue
-        k = 0
+        vnt, stat = to_oldvnt_and_stats(tr)
+        d = OrderedDict{ParameterOrExtra{<:VarName},Any}()
         for (vn, val) in pairs(vnt)
-            k += 1
-            (k <= nparams && vn == @inbounds param_vns[k]) || return nothing
-            _try_set_col!(@inbounds(param_cols[k]), pos, val) || return nothing
+            d[Parameter(vn)] = val
         end
-        k == nparams || return nothing
-        skel = DynamicPPL.skeleton(vnt)
-        skel isa typeof(skel1) || return nothing
-        @inbounds structures[pos] = skel
+        for (stat_vn, stat_val) in pairs(stat)
+            d[Extra(stat_vn)] = stat_val
+        end
+        @inbounds dicts[pos] = d
+        @inbounds structures[pos] = DynamicPPL.skeleton(vnt)
     end
+    return dicts, structures
+end
+
+@noinline function _fill_param_col!(
+    col::Matrix{T},
+    @nospecialize(transitions::AbstractArray),
+    k::Int,
+    is_pws::Bool,
+) where {T}
+    pos = 0
+    for tr in transitions
+        pos += 1
+        vnt = is_pws ? tr.params : tr
+        val = getfield(vnt.data, k)
+        val isa T || return false
+        @inbounds col[pos] = val
+    end
+    return true
+end
+
+@noinline function _fill_stat_col!(
+    col::Matrix{T},
+    @nospecialize(transitions::AbstractArray),
+    k::Int,
+) where {T}
+    pos = 0
+    for tr in transitions
+        pos += 1
+        val = getfield(tr.stats, k)
+        val isa T || return false
+        @inbounds col[pos] = val
+    end
+    return true
+end
+
+@noinline function _fill_stat_col_maybe_empty!(
+    col::Matrix{Union{Missing,T}},
+    @nospecialize(transitions::AbstractArray),
+    k::Int,
+) where {T}
+    pos = 0
+    for tr in transitions
+        pos += 1
+        st = tr.stats
+        if isempty(st)
+            @inbounds col[pos] = missing
+        else
+            val = getfield(st, k)
+            val isa T || return false
+            @inbounds col[pos] = val
+        end
+    end
+    return true
+end
+
+# Fast path for flat, constant-schema transitions (`ParamsWithStats` or `VarNamedTuple`).
+# Kept non-specializing on `transitions` and indexed by integer field position so the
+# column-filling loops only specialize on each column's element type (`Float64`, `Int`,
+# etc.) rather than on every model's `VarNamedTuple` type. Anything non-flat or with
+# varying keys/types returns `nothing` and falls back to `_dicts_and_structures`.
+@noinline function _try_columnar_data_and_structures(
+    @nospecialize(transitions::AbstractArray),
+    niters::Int,
+    nchains::Int,
+)
+    isempty(transitions) && return nothing
+    tr1 = first(transitions)
+    is_pws = tr1 isa DynamicPPL.ParamsWithStats
+    if !is_pws && !(tr1 isa DynamicPPL.VarNamedTuple)
+        return nothing
+    end
+    vnt1 = is_pws ? tr1.params : tr1
+    _is_flat_vnt(vnt1) || return nothing
+    V = typeof(vnt1)
+    stat_ref = nothing
+    has_empty_stat = false
+    for tr in transitions
+        if is_pws
+            tr isa DynamicPPL.ParamsWithStats || return nothing
+            typeof(tr.params) === V || return nothing
+            st = tr.stats
+            st isa NamedTuple || return nothing
+            if isempty(st)
+                has_empty_stat = true
+            elseif stat_ref === nothing
+                stat_ref = st
+            elseif typeof(st) !== typeof(stat_ref)
+                return nothing
+            end
+        else
+            typeof(tr) === V || return nothing
+        end
+    end
+    data_names = keys(vnt1.data)
+    nparams = length(data_names)
+    stat_keys = stat_ref === nothing ? () : keys(stat_ref)
+    nstats = length(stat_keys)
 
     data = OrderedDict{ParameterOrExtra{<:VarName},Matrix}()
-    sizehint!(data, nparams + length(stat_pairs))
-    for k in eachindex(param_vns)
-        data[Parameter(@inbounds param_vns[k])] = @inbounds param_cols[k]
+    sizehint!(data, nparams + nstats)
+    for k in 1:nparams
+        sym = data_names[k]
+        T = typeof(getfield(vnt1.data, k))
+        col = Matrix{T}(undef, niters, nchains)
+        _fill_param_col!(col, transitions, k, is_pws) || return nothing
+        data[Parameter(VarName{sym}())] = col
     end
-    for (ek, col) in stat_pairs
-        data[ek] = col
+    for k in 1:nstats
+        sym = stat_keys[k]
+        T = typeof(getfield(stat_ref, k))
+        col = if has_empty_stat
+            c = Matrix{Union{Missing,T}}(undef, niters, nchains)
+            _fill_stat_col_maybe_empty!(c, transitions, k) || return nothing
+            c
+        else
+            c = Matrix{T}(undef, niters, nchains)
+            _fill_stat_col!(c, transitions, k) || return nothing
+            c
+        end
+        data[Extra(sym)] = col
     end
+    structures = fill(DynamicPPL.VarNamedTuple(), niters, nchains)
     return data, structures
 end
 
 function AbstractMCMC.bundle_samples(
-    transitions::AbstractVector,
+    @nospecialize(transitions::AbstractVector),
     @nospecialize(m::AbstractMCMC.AbstractModel),
     @nospecialize(s::AbstractMCMC.AbstractSampler),
-    last_sampler_state::Any,
+    @nospecialize(last_sampler_state::Any),
     chain_type::Type{OldVNChain};
     save_state=false,
     stats=missing,
@@ -304,7 +276,6 @@ function AbstractMCMC.bundle_samples(
     _kwargs...,
 )::FlexiChain{VarName}
     niters = length(transitions)
-    vnts_and_stats = map(to_oldvnt_and_stats, transitions)
     # timings
     tm = stats === missing ? missing : stats.stop - stats.start
     # last sampler state
@@ -317,7 +288,7 @@ function AbstractMCMC.bundle_samples(
         # This returns UnitRange not StepRange -- a bit cleaner
         start:(start+niters-1)
     end
-    col_result = _try_columnar_data_and_structures(vnts_and_stats, niters, 1)
+    col_result = _try_columnar_data_and_structures(transitions, niters, 1)
     if col_result !== nothing
         data, skeletons = col_result
         return FlexiChain{VarName}(
@@ -332,7 +303,7 @@ function AbstractMCMC.bundle_samples(
             last_sampler_state=[st],
         )
     end
-    dicts, skeletons = _dicts_and_structures(vnts_and_stats)
+    dicts, skeletons = _dicts_and_structures(transitions, niters, 1)
     return FlexiChain{VarName}(
         niters,
         1,
@@ -395,16 +366,15 @@ Convert a matrix of [`DynamicPPL.ParamsWithStats`](@extref) to a `OldVNChain`.
 """
 function AbstractMCMC.from_samples(
     ::Type{<:OldVNChain},
-    params_and_stats::AbstractMatrix{<:DynamicPPL.ParamsWithStats},
+    @nospecialize(params_and_stats::AbstractMatrix{<:DynamicPPL.ParamsWithStats}),
 )::OldVNChain
     niters, nchains = size(params_and_stats)
-    vnts_and_stats = map(to_oldvnt_and_stats, params_and_stats)
-    col_result = _try_columnar_data_and_structures(vnts_and_stats, niters, nchains)
+    col_result = _try_columnar_data_and_structures(params_and_stats, niters, nchains)
     if col_result !== nothing
         data, structures = col_result
         return OldVNChain(niters, nchains, data; structures=structures)
     end
-    dicts, structures = _dicts_and_structures(vnts_and_stats)
+    dicts, structures = _dicts_and_structures(params_and_stats, niters, nchains)
     return OldVNChain(niters, nchains, dicts; structures=structures)
 end
 """
