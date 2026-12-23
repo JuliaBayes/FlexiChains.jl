@@ -1,4 +1,4 @@
-<div align="center">
+<div align="center"s
   <img src="docs/src/assets/logo.svg" alt="FlexiChains.jl logo" width="230">
   <h1>FlexiChains.jl</h1>
   <p>Type- and structure-preserving Markov chains.</p>
@@ -25,7 +25,7 @@ Pkg.add("FlexiChains")
 
 ## Obtaining a chain
 
-MCMC sampling with [Wren.jl](https://juliabayes.org/Wren.jl) or [ParallelMCMC.jl](https://github.com/rsenne/ParallelMCMC.jl) returns a FlexiChain by default:
+MCMC sampling with [Wren.jl](https://juliabayes.org/Wren.jl) or [ParallelMCMC.jl](https://github.com/JuliaBayes/ParallelMCMC.jl) returns a FlexiChain by default:
 
 ```julia
 using Wren, Distributions
@@ -55,10 +55,10 @@ chain = prior(model, 1000, 3)
 ```
 
 You can also construct a FlexiChain from a variety of other sources, including
-[Pigeons.jl](https://juliabayes.org/FlexiChains.jl/stable/integrations/#integrations-pigeons),
-[Stan CSV files](https://juliabayes.org/FlexiChains.jl/stable/integrations/#integrations-stan),
-[PosteriorDB.jl](https://juliabayes.org/FlexiChains.jl/stable/integrations/#integrations-posteriordb), or
-an [`MCMCChains.Chains` object](https://juliabayes.org/FlexiChains.jl/stable/integrations/#integrations-mcmcchains).
+[Pigeons.jl](https://juliabayes.org/FlexiChains.jl/stable/pigeons/),
+[Stan CSV files](https://juliabayes.org/FlexiChains.jl/stable/stan/),
+[PosteriorDB.jl](https://juliabayes.org/FlexiChains.jl/stable/posteriordb/), or
+an [`MCMCChains.Chains` object](https://juliabayes.org/FlexiChains.jl/stable/mcmcchains/).
 
 [Turing.jl](https://turinglang.org) also uses FlexiChains as its default chain type, but is currently using an older version of FlexiChains (v0.6).
 Please see [the documentation for that version](https://juliabayes.org/FlexiChains.jl/v0.6/) if you are using Turing.jl!
@@ -185,7 +185,7 @@ FM.meanplot(chain; layout=(2, 2)) # Running mean plot, with custom grid layout
 <img src="https://raw.githubusercontent.com/JuliaBayes/FlexiChains.jl/refs/heads/readme-images/readme-meanplot.png" width="500" alt="Running mean plot of the FlexiChain sampled above"></img>
 </div>
 
-Pair plots can be generated with the [PairPlots.jl extension](https://juliabayes.org/FlexiChains.jl/stable/integrations/#integrations-pairplots):
+Pair plots can be generated with the [PairPlots.jl extension](https://juliabayes.org/FlexiChains.jl/stable/pairplots/):
 
 ```julia
 using PairPlots
