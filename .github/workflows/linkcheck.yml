@@ -1,0 +1,34 @@
+name: Check links
+
+on:
+  schedule:
+    - cron: "15 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # 2.9.0
+          id: lychee
+        with:
+          args: --no-progress --scheme https --scheme http README.md "docs/src/**/*.md" "**/*.jl"
+          fail: false
+
+      - name: Open or update issue
+        if: steps.lychee.outputs.exit_code != 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --label 404s --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue edit "$n" --body-file lychee/out.md
+          else
+            gh issue create --title "Dead links in docs" --label 404s --body-file lychee/out.md
+          fi
