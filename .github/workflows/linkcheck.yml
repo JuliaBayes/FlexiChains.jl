@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
 
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # 2.9.0
-          id: lychee
+        id: lychee
         with:
           args: --no-progress --scheme https --scheme http README.md "docs/src/**/*.md" "**/*.jl"
           fail: false
