@@ -13,12 +13,7 @@ updates:
     schedule:
       interval: "daily"
     groups:
-      # Group all Julia package updates into a single PR:
-      all-julia-packages:
+      group-by: dependency-name
+      julia:
         patterns:
           - "*"
-    ignore:
-      # requires DynamicPPL@0.42 which fails with PigeonsExt
-      # anyway Turing shouldn't be a dep in either docs or tests, it should be nuked
-      - dependency-name: "Turing"
-        versions: [ ">=0.46" ]
